@@ -1,0 +1,152 @@
+<div id="reading-modal" class="modal-overlay" aria-hidden="true">
+  <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-book-title">
+    <div class="modal-header">
+      <h3 id="modal-book-title">Book Progress</h3>
+      <button type="button" class="modal-close" onclick="closeReadingModal()" aria-label="Close modal">&times;</button>
+    </div>
+
+    <div class="modal-tabs" role="tablist">
+      <button
+        type="button"
+        class="modal-tab-btn active"
+        data-modal-tab="details"
+        onclick="switchModalTab('details', this)"
+      >
+        Details
+      </button>
+      <button
+        type="button"
+        class="modal-tab-btn"
+        data-modal-tab="notes"
+        onclick="switchModalTab('notes', this)"
+      >
+        Notes
+      </button>
+    </div>
+
+    <!-- Tab 1: Details -->
+    <form
+      id="modal-tab-details"
+      class="modal-tab-panel active"
+      hx-post="/reading/save-details"
+      hx-swap="none"
+      hx-indicator="#modal-details-loader"
+      hx-on::after-request="if(event.detail.successful) { showModalStatus('modal-details-status', 'Saved'); setTimeout(closeReadingModal, 450); } else { showModalStatus('modal-details-status', 'Could not save', true); }"
+    >
+      <input type="hidden" id="detail-book-id" name="book_id" />
+      <input type="hidden" id="detail-tab" name="tab" value="reading" />
+
+      <div class="form-group">
+        <label for="current-page">Current Page</label>
+        <input type="number" id="current-page" name="current_page" min="0" placeholder="e.g. 42" />
+      </div>
+
+      <div class="form-group">
+        <label>Format</label>
+        <div class="radio-group">
+          <label class="radio-label">
+            <input type="radio" name="format" value="physical" checked onchange="toggleFormatFields()" />
+            Physical
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="format" value="online" onchange="toggleFormatFields()" />
+            Online
+          </label>
+        </div>
+      </div>
+
+      <div id="online-fields" class="conditional-section hidden">
+        <div class="form-group">
+          <label for="online-site">Website / App</label>
+          <input type="text" id="online-site" name="online_site" placeholder="e.g. Kindle, Libby, website URL..." />
+        </div>
+      </div>
+
+      <div id="physical-fields" class="conditional-section">
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="from-library" name="from_library" onchange="toggleLibraryFields()" />
+            Borrowed from a library
+          </label>
+        </div>
+
+        <div id="library-fields" class="hidden">
+          <div class="form-group">
+            <label for="library-name">Library Name</label>
+            <input type="text" id="library-name" name="library_name" placeholder="e.g. Central Library" />
+          </div>
+          <div class="form-group">
+            <label for="library-location">Location / Branch</label>
+            <input type="text" id="library-location" name="library_location" placeholder="e.g. Downtown / Street" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="borrow-date">Date Borrowed</label>
+              <input type="date" id="borrow-date" name="borrow_date" />
+            </div>
+            <div class="form-group">
+              <label for="return-date">Due / Return Date</label>
+              <input type="date" id="return-date" name="return_date" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <span id="modal-details-status" class="modal-status" aria-live="polite"></span>
+        <span id="modal-details-loader" class="htmx-indicator mini-loader" aria-hidden="true"></span>
+        <button type="button" class="btn-secondary" onclick="closeReadingModal()">Cancel</button>
+        <button type="submit">Save Details</button>
+      </div>
+    </form>
+
+    <!-- Tab 2: Notes -->
+    <div id="modal-tab-notes" class="modal-tab-panel">
+      <form
+        hx-post="/reading/save-general-note"
+        hx-swap="none"
+        hx-indicator="#general-note-loader"
+        hx-on::after-request="if(event.detail.successful) { showModalStatus('general-note-status', 'Saved'); } else { showModalStatus('general-note-status', 'Error', true); }"
+      >
+        <input type="hidden" id="general-note-book-id" name="book_id" />
+        <input type="hidden" id="general-note-tab" name="tab" value="reading" />
+        <div class="form-group">
+          <label for="general-notes">General Notes</label>
+          <textarea id="general-notes" name="general_notes" rows="3" placeholder="Overall thoughts, themes, impressions..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <span id="general-note-status" class="modal-status" aria-live="polite"></span>
+          <span id="general-note-loader" class="htmx-indicator mini-loader" aria-hidden="true"></span>
+          <button type="submit">Save General Note</button>
+        </div>
+      </form>
+
+      <hr class="modal-divider" />
+
+      <form
+        hx-post="/reading/add-page-note"
+        hx-target="#page-notes-list"
+        hx-swap="beforeend"
+        hx-indicator="#page-note-loader"
+        hx-on::after-request="if(event.detail.successful) { this.reset(); const empty = document.querySelector('#page-notes-list .empty-list'); if(empty) empty.remove(); showModalStatus('page-note-status', 'Added'); } else { showModalStatus('page-note-status', 'Error', true); }"
+      >
+        <input type="hidden" id="page-note-book-id" name="book_id" />
+        <input type="hidden" id="page-note-tab" name="tab" value="reading" />
+        <div class="form-group">
+          <label>Add Page Note</label>
+          <div class="form-row page-note-row">
+            <input type="number" name="page_number" min="1" placeholder="Page #" required />
+            <textarea name="note_text" rows="1" placeholder="Note or quote for this page..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <span id="page-note-status" class="modal-status" aria-live="polite"></span>
+          <span id="page-note-loader" class="htmx-indicator mini-loader" aria-hidden="true"></span>
+          <button type="submit">Add Page Note</button>
+        </div>
+      </form>
+
+      <div id="page-notes-list" class="page-notes-list"></div>
+    </div>
+  </div>
+</div>

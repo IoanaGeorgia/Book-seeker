@@ -1,0 +1,23 @@
+<section class="box search-panel">
+  <h2>Book keeper</h2>
+
+  <form
+    hx-post="/search-book"
+    hx-target="#result"
+    hx-swap="innerHTML"
+    hx-indicator="#loader"
+  >
+    <div class="row">
+      <input type="text" name="book_term" placeholder="Title or author..." required />
+      <button type="submit">Search books</button>
+    </div>
+  </form>
+
+  <div class="result-wrapper">
+    <div id="result">Search</div>
+
+    <div id="loader" class="loader">
+      <span class="spinner"></span>
+    </div>
+  </div>
+</section>

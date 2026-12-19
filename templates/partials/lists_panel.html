@@ -1,0 +1,40 @@
+<section class="box lists-panel">
+  <div class="tabs-bar" role="tablist">
+    <button
+      type="button"
+      class="tab-btn active"
+      data-tab="reading"
+      onclick="switchBookTab('reading', this)"
+    >
+      Reading
+    </button>
+     <button
+      type="button"
+      class="tab-btn"
+      data-tab="toread"
+      onclick="switchBookTab('toread', this)"
+    >
+      Want to read
+    </button>
+    <button
+      type="button"
+      class="tab-btn"
+      data-tab="read"
+      onclick="switchBookTab('read', this)"
+    >
+      Read
+    </button>
+    <button
+      type="button"
+      class="tab-btn"
+      data-tab="blackmail"
+      onclick="switchBookTab('blackmail', this)"
+    >
+      Blacklist
+    </button>
+  </div>
+
+  <div id="active-list-container">
+    {{ lists_html.reading | safe }}
+  </div>
+</section>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Pascu Ioana-Georgia">
+  <title>Book Keeper</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
+    rel="stylesheet">
+
+    <script>
+  const searchPanel = document.querySelector(".search-panel");
+  if (searchPanel) {
+    new MutationObserver((mutations) => {
+      console.log("SEARCH PANEL MUTATED:", mutations.map(m => m.type));
+    }).observe(searchPanel, { attributes: true, childList: true, subtree: true });
+  }
+</script>
+
+</head>
+
+<body>
+  <main class="app-layout">
+    {% include "partials/search_panel.html" %}
+    {% include "partials/lists_panel.html" %}
+  </main>
+
+  {% include "partials/reading_modal.html" %}
+
+  <script src="{{ url_for('static', filename='reading_modal.js') }}"></script>
+</body>
+
+</html>
